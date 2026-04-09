@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Marathon Plan">
+<meta name="theme-color" content="#0a0a0a">
+<title>Marathon Plan — Dec 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0a0a;
+  --surface: #141414;
+  --surface2: #1e1e1e;
+  --border: rgba(255,255,255,0.08);
+  --border2: rgba(255,255,255,0.14);
+  --text: #f0f0f0;
+  --muted: #888;
+  --muted2: #555;
+  --green: #a8e06a;
+  --green-bg: rgba(168,224,106,0.12);
+  --blue: #6ab4e0;
+  --blue-bg: rgba(106,180,224,0.12);
+  --amber: #e0c06a;
+  --amber-bg: rgba(224,192,106,0.12);
+  --purple: #b06ae0;
+  --purple-bg: rgba(176,106,224,0.12);
+  --red: #e06a6a;
+  --red-bg: rgba(224,106,106,0.12);
+  --coral: #e08a6a;
+  --coral-bg: rgba(224,138,106,0.12);
+  --accent: #a8e06a;
+  --radius: 12px;
+  --radius-sm: 8px;
+  --mono: 'DM Mono', monospace;
+  --sans: 'DM Sans', sans-serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; background: var(--bg); color: var(--text); font-family: var(--sans); font-size: 15px; }
+body { padding-bottom: env(safe-area-inset-bottom, 20px); }
+
+.app { max-width: 480px; margin: 0 auto; padding: 0 0 80px; }
+
+/* Header */
+.header { padding: 56px 20px 20px; border-bottom: 1px solid var(--border); }
+.header-top { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 20px; }
+.header-title { font-size: 11px; font-weight: 500; letter-spacing: 0.12em; color: var(--muted); text-transform: uppercase; margin-bottom: 4px; }
+.header-sub { font-size: 26px; font-weight: 300; color: var(--text); line-height: 1.15; }
+.header-sub strong { font-weight: 600; color: var(--accent); }
+.race-chip { font-family: var(--mono); font-size: 11px; color: var(--muted); background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 5px 10px; white-space: nowrap; }
+
+.stat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+.stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 14px; }
+.stat-label { font-size: 10px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+.stat-val { font-size: 22px; font-weight: 500; color: var(--text); line-height: 1; }
+.stat-sub { font-size: 11px; color: var(--muted); margin-top: 3px; font-family: var(--mono); }
+.stat-card.accent { border-color: rgba(168,224,106,0.25); }
+.stat-card.accent .stat-val { color: var(--accent); }
+
+/* Nav */
+.week-nav { display: flex; align-items: center; padding: 14px 20px; border-bottom: 1px solid var(--border); gap: 12px; }
+.nav-btn { width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--border2); background: transparent; color: var(--text); font-size: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: background 0.15s; flex-shrink: 0; }
+.nav-btn:active { background: var(--surface2); }
+.nav-info { flex: 1; text-align: center; }
+.nav-week { font-size: 13px; font-weight: 500; color: var(--text); }
+.nav-dates { font-size: 11px; color: var(--muted); font-family: var(--mono); margin-top: 2px; }
+
+/* Phase badge */
+.phase-badge { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 500; padding: 3px 10px; border-radius: 20px; letter-spacing: 0.04em; }
+.ph-base1 { background: var(--green-bg); color: var(--green); }
+.ph-base2 { background: var(--blue-bg); color: var(--blue); }
+.ph-build { background: var(--purple-bg); color: var(--purple); }
+.ph-mara  { background: var(--amber-bg); color: var(--amber); }
+.ph-taper { background: var(--coral-bg); color: var(--coral); }
+.ph-cut   { background: rgba(255,255,255,0.05); color: var(--muted); }
+
+/* Week header */
+.week-head { padding: 12px 20px; display: flex; align-items: center; justify-content: space-between; }
+.week-km { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+
+/* Day cards */
+.days-list { padding: 0 12px; display: flex; flex-direction: column; gap: 6px; }
+.day-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; display: flex; align-items: center; gap: 14px; cursor: pointer; transition: border-color 0.15s, background 0.15s; user-select: none; }
+.day-card:active { background: var(--surface2); }
+.day-card.is-today { border-color: var(--accent); }
+.day-card.is-past { opacity: 0.6; }
+.day-card.status-done { border-color: rgba(168,224,106,0.3); background: rgba(168,224,106,0.04); }
+.day-card.status-missed { border-color: rgba(224,106,106,0.3); background: rgba(224,106,106,0.04); }
+
+.day-meta { text-align: center; min-width: 38px; flex-shrink: 0; }
+.day-name { font-size: 10px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.day-date { font-size: 18px; font-weight: 300; color: var(--text); line-height: 1.1; }
+
+.day-divider { width: 1px; height: 36px; background: var(--border); flex-shrink: 0; }
+
+.day-info { flex: 1; min-width: 0; }
+.day-type { font-size: 14px; font-weight: 500; color: var(--text); display: flex; align-items: center; gap: 8px; }
+.day-type-badge { font-size: 11px; font-weight: 500; padding: 2px 8px; border-radius: 20px; white-space: nowrap; }
+.tb-easy   { background: var(--green-bg);  color: var(--green); }
+.tb-long   { background: var(--blue-bg);   color: var(--blue); }
+.tb-tempo  { background: var(--amber-bg);  color: var(--amber); }
+.tb-mp     { background: var(--purple-bg); color: var(--purple); }
+.tb-str    { background: var(--coral-bg);  color: var(--coral); }
+.tb-rest   { background: rgba(255,255,255,0.05); color: var(--muted); }
+.tb-done   { background: var(--green-bg);  color: var(--green); }
+.tb-missed { background: var(--red-bg);    color: var(--red); }
+
+.day-detail { font-size: 12px; color: var(--muted); margin-top: 3px; font-family: var(--mono); }
+
+.day-status-icon { width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--border2); display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 14px; }
+.day-status-icon.done   { background: var(--green-bg); border-color: transparent; }
+.day-status-icon.missed { background: var(--red-bg);   border-color: transparent; }
+.today-ring { position: relative; }
+.today-ring::after { content: ''; position: absolute; inset: -3px; border-radius: 50%; border: 2px solid var(--accent); }
+
+/* Today banner */
+.today-banner { margin: 0 12px 6px; background: rgba(168,224,106,0.08); border: 1px solid rgba(168,224,106,0.2); border-radius: var(--radius); padding: 10px 14px; display: flex; align-items: center; gap: 10px; }
+.today-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); flex-shrink: 0; }
+.today-text { font-size: 12px; color: var(--green); font-weight: 500; }
+
+/* Bottom tabs */
+.bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: rgba(10,10,10,0.95); backdrop-filter: blur(10px); border-top: 1px solid var(--border); padding: 8px 0 calc(8px + env(safe-area-inset-bottom, 0px)); display: flex; max-width: 480px; margin: 0 auto; }
+.tab-btn { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 0; cursor: pointer; border: none; background: transparent; color: var(--muted); font-family: var(--sans); transition: color 0.15s; }
+.tab-btn.active { color: var(--accent); }
+.tab-icon { font-size: 20px; line-height: 1; }
+.tab-label { font-size: 10px; font-weight: 500; letter-spacing: 0.05em; text-transform: uppercase; }
+
+/* Sections */
+.section { display: none; }
+.section.active { display: block; }
+
+/* Overview */
+.overview-list { padding: 16px 12px; display: flex; flex-direction: column; gap: 8px; }
+.ov-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; }
+.ov-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.ov-name { font-size: 14px; font-weight: 500; }
+.ov-dates { font-size: 11px; color: var(--muted); font-family: var(--mono); margin-bottom: 8px; }
+.ov-progress { height: 4px; background: var(--border); border-radius: 2px; overflow: hidden; }
+.ov-bar { height: 100%; border-radius: 2px; transition: width 0.5s; }
+.ov-stats { display: flex; gap: 12px; margin-top: 8px; font-size: 11px; color: var(--muted); font-family: var(--mono); }
+
+/* Rules */
+.rules-list { padding: 16px 12px; display: flex; flex-direction: column; gap: 8px; }
+.rule-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; }
+.rule-num { font-family: var(--mono); font-size: 11px; color: var(--accent); margin-bottom: 5px; }
+.rule-title { font-size: 14px; font-weight: 500; margin-bottom: 4px; }
+.rule-desc { font-size: 13px; color: var(--muted); line-height: 1.55; }
+
+/* Zones */
+.zones-list { padding: 16px 12px; display: flex; flex-direction: column; gap: 8px; }
+.zone-card { border-radius: var(--radius); padding: 14px 16px; border: 1px solid; }
+.zone-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
+.zone-name { font-size: 13px; font-weight: 600; }
+.zone-hr { font-family: var(--mono); font-size: 13px; }
+.zone-desc { font-size: 12px; line-height: 1.5; opacity: 0.8; }
+
+.z1 { background: rgba(168,224,106,0.06); border-color: rgba(168,224,106,0.2); color: var(--green); }
+.z2 { background: rgba(106,180,224,0.06); border-color: rgba(106,180,224,0.2); color: var(--blue); }
+.z3 { background: rgba(224,192,106,0.06); border-color: rgba(224,192,106,0.2); color: var(--amber); }
+.z4 { background: rgba(224,138,106,0.06); border-color: rgba(224,138,106,0.2); color: var(--coral); }
+.z5 { background: rgba(224,106,106,0.06); border-color: rgba(224,106,106,0.2); color: var(--red); }
+
+/* Toast */
+.toast { position: fixed; top: 70px; left: 50%; transform: translateX(-50%) translateY(-20px); background: var(--surface2); border: 1px solid var(--border2); border-radius: 30px; padding: 10px 20px; font-size: 13px; font-weight: 500; color: var(--text); opacity: 0; pointer-events: none; transition: opacity 0.2s, transform 0.2s; white-space: nowrap; z-index: 100; }
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* Section header */
+.sec-header { padding: 16px 20px 8px; font-size: 11px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <div class="header-top">
+      <div>
+        <div class="header-title">Training plan</div>
+        <div class="header-sub">Dec <strong>2026</strong><br>Marathon</div>
+      </div>
+      <div class="race-chip" id="race-chip">34 wks to go</div>
+    </div>
+    <div class="stat-grid">
+      <div class="stat-card accent">
+        <div class="stat-label">Phase</div>
+        <div class="stat-val" id="s-phase">—</div>
+        <div class="stat-sub" id="s-week-label">Week — of 33</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">This week</div>
+        <div class="stat-val" id="s-km">—</div>
+        <div class="stat-sub" id="s-km-sub">km target</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Sessions done</div>
+        <div class="stat-val" id="s-done">—</div>
+        <div class="stat-sub" id="s-done-sub">this week</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Z2 pace target</div>
+        <div class="stat-val">6:00</div>
+        <div class="stat-sub">min/km by Oct</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="sec-week" class="section active">
+    <div class="week-nav">
+      <button class="nav-btn" onclick="changeWeek(-1)">&#8592;</button>
+      <div class="nav-info">
+        <div class="nav-week" id="wn-label">Week 1</div>
+        <div class="nav-dates" id="wn-dates">—</div>
+      </div>
+      <button class="nav-btn" onclick="changeWeek(1)">&#8594;</button>
+    </div>
+    <div class="week-head">
+      <div id="wh-phase"></div>
+      <div class="week-km" id="wh-km">— km</div>
+    </div>
+    <div id="today-banner-wrap"></div>
+    <div class="days-list" id="days-list"></div>
+  </div>
+
+  <div id="sec-overview" class="section">
+    <div class="sec-header">Full plan overview</div>
+    <div class="overview-list" id="overview-list"></div>
+  </div>
+
+  <div id="sec-zones" class="section">
+    <div class="sec-header">Heart rate zones</div>
+    <div class="zones-list">
+      <div class="zone-card z1">
+        <div class="zone-top"><span class="zone-name">Zone 1 — Recovery</span><span class="zone-hr">&lt;133 bpm</span></div>
+        <div class="zone-desc">Warm-up and cool-down. Walking pace. Don't skip this before and after runs.</div>
+      </div>
+      <div class="zone-card z2">
+        <div class="zone-top"><span class="zone-name">Zone 2 — Aerobic base</span><span class="zone-hr">133–152 bpm</span></div>
+        <div class="zone-desc">All easy and long runs. 80% of your training. Goal: 6:00/km at this HR by October. Currently ~7:45/km — that's expected, it will come down with volume.</div>
+      </div>
+      <div class="zone-card z3">
+        <div class="zone-top"><span class="zone-name">Zone 3 — Grey zone</span><span class="zone-hr">152–162 bpm</span></div>
+        <div class="zone-desc">Avoid on easy days. Too hard to recover from, too easy to build fitness. Most of your past runs have been here — this is what we're fixing.</div>
+      </div>
+      <div class="zone-card z4">
+        <div class="zone-top"><span class="zone-name">Zone 4 — Threshold</span><span class="zone-hr">162–171 bpm</span></div>
+        <div class="zone-desc">Tempo runs only. ~20% of training from Base 2 onward. "Comfortably hard" — you can say 2–3 words but not hold a conversation.</div>
+      </div>
+      <div class="zone-card z5">
+        <div class="zone-top"><span class="zone-name">Zone 5 — VO2 max</span><span class="zone-hr">&gt;171 bpm</span></div>
+        <div class="zone-desc">Not needed for marathon training. Only in intervals, if at all during Build phase.</div>
+      </div>
+    </div>
+    <div class="sec-header">Key rules</div>
+    <div class="rules-list">
+      <div class="rule-card"><div class="rule-num">01</div><div class="rule-title">Slow down on easy days</div><div class="rule-desc">Target HR 140–148 bpm. Accept whatever pace that gives — probably 8:30–9:00/km at first. Don't speed up. The pace comes later.</div></div>
+      <div class="rule-card"><div class="rule-num">02</div><div class="rule-title">Never skip the cutback week</div><div class="rule-desc">Every 4th week at ~65% volume. This is when your body actually adapts. Skipping it is how injuries start.</div></div>
+      <div class="rule-card"><div class="rule-num">03</div><div class="rule-title">Singapore heat tax</div><div class="rule-desc">Running at 6am is ~1:00–1:30/km faster at the same HR vs 7pm. Long runs before sunrise — always.</div></div>
+      <div class="rule-card"><div class="rule-num">04</div><div class="rule-title">Don't race your long runs</div><div class="rule-desc">Long run pace: 60–90 sec/km slower than you think. HR under 150 the whole way. Walk if it spikes.</div></div>
+      <div class="rule-card"><div class="rule-num">05</div><div class="rule-title">Consistency beats volume</div><div class="rule-desc">4 boring runs per week beats 1 epic run then 2 weeks off. The February gap cost you real fitness — protect the streak.</div></div>
+      <div class="rule-card"><div class="rule-num">06</div><div class="rule-title">Travel = adapt, not skip</div><div class="rule-desc">Pack shoes on every trip. Hotel treadmill or early morning run around the hotel counts fully. Even 5km keeps continuity.</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="bottom-nav">
+  <button class="tab-btn active" onclick="switchTab('week', this)">
+    <span class="tab-icon">&#9776;</span>
+    <span class="tab-label">Week</span>
+  </button>
+  <button class="tab-btn" onclick="switchTab('overview', this)">
+    <span class="tab-icon">&#9632;</span>
+    <span class="tab-label">Plan</span>
+  </button>
+  <button class="tab-btn" onclick="switchTab('zones', this)">
+    <span class="tab-icon">&#9670;</span>
+    <span class="tab-label">Zones</span>
+  </button>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const RACE_DATE = new Date('2026-12-06');
+const TODAY = new Date();
+TODAY.setHours(0,0,0,0);
+const PLAN_START = new Date('2026-04-07');
+const DAYS_SHORT = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+function addDays(d,n){const r=new Date(d);r.setDate(r.getDate()+n);return r;}
+function isSameDay(a,b){return a.getFullYear()===b.getFullYear()&&a.getMonth()===b.getMonth()&&a.getDate()===b.getDate();}
+function fmtDate(d){return `${d.getDate()} ${MONTHS[d.getMonth()]}`;}
+function weeksTo(from,to){return Math.max(0,Math.ceil((to-from)/(7*24*3600*1000)));}
+
+function buildPlan(){
+  const weeks=[];
+  const base1Longs=[10,12,14,8,15,16,18,10];
+  const base1Mids=[8,8,8,0,9,9,9,6];
+  const base2Longs=[18,20,22,12,22,24,26,14];
+  const base2Tempos=[6,7,8,0,8,8,9,0];
+  const buildLongs=[26,28,30,18,32,32,34,20];
+  const buildMPs=[5,6,8,0,8,10,10,0];
+  const maraLongs=[35,35,36,22,38,38,36,24];
+  const maraMPs=[12,14,14,0,16,16,14,0];
+
+  for(let wn=1;wn<=33;wn++){
+    const wkStart=addDays(PLAN_START,(wn-1)*7);
+    let phase,phaseTag,sessions;
+    if(wn<=8){
+      phase='Base 1';
+      const rn=wn; const cut=(rn%4===0);
+      phaseTag=cut?'ph-cut':'ph-base1';
+      const long=cut?8:base1Longs[rn-1];
+      const mid=cut?5:base1Mids[rn-1];
+      const easy=cut?5:6;
+      sessions=[
+        {dow:2,type:'easy',km:easy,time:'6:30am'},
+        {dow:3,type:'str',km:0,time:'12:00pm'},
+        {dow:4,type:'easy',km:easy,time:'6:30am'},
+        {dow:5,type:'rest',km:0,time:''},
+        {dow:6,type:mid>0?'easy':'rest',km:mid,time:'6:30am'},
+        {dow:0,type:'str',km:0,time:'12:00pm'},
+        {dow:1,type:'long',km:long,time:'6:00am'},
+      ];
+    } else if(wn<=16){
+      phase='Base 2';
+      const rn=wn-8; const cut=(rn%4===0);
+      phaseTag=cut?'ph-cut':'ph-base2';
+      const long=cut?12:base2Longs[rn-1];
+      const tempo=cut?0:base2Tempos[rn-1];
+      sessions=[
+        {dow:2,type:'easy',km:6,time:'6:30am'},
+        {dow:3,type:'str',km:0,time:'12:00pm'},
+        {dow:4,type:tempo>0?'tempo':'rest',km:tempo,time:'6:30am'},
+        {dow:5,type:'easy',km:6,time:'6:30am'},
+        {dow:6,type:'rest',km:0,time:''},
+        {dow:0,type:'str',km:0,time:'12:00pm'},
+        {dow:1,type:'long',km:long,time:'6:00am'},
+      ];
+    } else if(wn<=24){
+      phase='Build';
+      const rn=wn-16; const cut=(rn%4===0);
+      phaseTag=cut?'ph-cut':'ph-build';
+      const long=cut?18:buildLongs[rn-1];
+      const mp=cut?0:buildMPs[rn-1];
+      sessions=[
+        {dow:2,type:'easy',km:8,time:'6:30am'},
+        {dow:3,type:'str',km:0,time:'12:00pm'},
+        {dow:4,type:'tempo',km:10,time:'6:30am'},
+        {dow:5,type:'easy',km:8,time:'6:30am'},
+        {dow:6,type:mp>0?'mp':'rest',km:mp,time:'6:30am'},
+        {dow:0,type:'str',km:0,time:'12:00pm'},
+        {dow:1,type:'long',km:long,time:'6:00am'},
+      ];
+    } else if(wn<=30){
+      phase='Marathon';
+      const rn=wn-24; const cut=(rn%4===0);
+      phaseTag=cut?'ph-cut':'ph-mara';
+      const long=cut?22:maraLongs[rn-1];
+      const mp=cut?0:maraMPs[rn-1];
+      sessions=[
+        {dow:2,type:'easy',km:9,time:'6:30am'},
+        {dow:3,type:'str',km:0,time:'12:00pm'},
+        {dow:4,type:'tempo',km:10,time:'6:30am'},
+        {dow:5,type:'easy',km:8,time:'6:30am'},
+        {dow:6,type:mp>0?'mp':'rest',km:mp,time:'6:30am'},
+        {dow:0,type:'str',km:0,time:'12:00pm'},
+        {dow:1,type:'long',km:long,time:'6:00am'},
+      ];
+    } else {
+      phase='Taper';
+      phaseTag='ph-taper';
+      const taperSess=[
+        [{dow:2,type:'easy',km:8,time:'6:30am'},{dow:3,type:'str',km:0,time:'12:00pm'},{dow:4,type:'tempo',km:8,time:'6:30am'},{dow:5,type:'easy',km:7,time:'6:30am'},{dow:6,type:'mp',km:10,time:'6:30am'},{dow:0,type:'str',km:0,time:'12:00pm'},{dow:1,type:'long',km:28,time:'6:00am'}],
+        [{dow:2,type:'easy',km:6,time:'6:30am'},{dow:3,type:'str',km:0,time:'12:00pm'},{dow:4,type:'tempo',km:6,time:'6:30am'},{dow:5,type:'easy',km:5,time:'6:30am'},{dow:6,type:'mp',km:5,time:'6:30am'},{dow:1,type:'long',km:20,time:'6:00am'}],
+        [{dow:2,type:'easy',km:5,time:'6:30am'},{dow:4,type:'easy',km:4,time:'6:30am'},{dow:6,type:'easy',km:3,time:'6:30am'},{dow:1,type:'mp',km:42,time:'6:00am'}],
+      ];
+      sessions=taperSess[Math.min(wn-31,2)];
+    }
+    const days=[];
+    for(let d=0;d<7;d++){
+      const date=addDays(wkStart,d);
+      const sess=sessions.find(s=>s.dow===date.getDay());
+      days.push({date,type:sess?sess.type:'rest',km:sess?sess.km:0,time:sess?sess.time:'',status:'pending'});
+    }
+    weeks.push({weekNum:wn,phase,phaseTag,days,startDate:wkStart});
+  }
+  return weeks;
+}
+
+let plan={weeks:[]};
+let currentWeekIdx=0;
+
+function saveState(){
+  try{localStorage.setItem('marathon_plan_2026',JSON.stringify(plan));}catch(e){}
+}
+
+function loadState(){
+  try{
+    const s=localStorage.getItem('marathon_plan_2026');
+    if(s){
+      const p=JSON.parse(s);
+      p.weeks.forEach(w=>{
+        w.startDate=new Date(w.startDate);
+        w.days.forEach(d=>{d.date=new Date(d.date);});
+      });
+      return p;
+    }
+  }catch(e){}
+  return null;
+}
+
+function getCurrentWeekIdx(){
+  const idx=plan.weeks.findIndex(w=>{
+    const end=addDays(new Date(w.startDate),6);
+    return new Date(w.startDate)<=TODAY&&TODAY<=end;
+  });
+  return Math.max(0,idx===-1?0:idx);
+}
+
+function getPhaseLabel(tag){
+  return {'ph-base1':'Base 1','ph-base2':'Base 2','ph-build':'Build','ph-mara':'Marathon','ph-taper':'Taper','ph-cut':'Cutback'}[tag]||'—';
+}
+
+function typeLabel(type,km){
+  if(type==='rest')return'Rest';
+  if(type==='str')return'Strength';
+  if(type==='easy')return`Easy ${km}km`;
+  if(type==='long')return km===42?'Race day 42km':`Long ${km}km`;
+  if(type==='tempo')return`Tempo ${km}km`;
+  if(type==='mp')return km===42?'Race 42km':`MP run ${km}km`;
+  return'—';
+}
+
+function typeDetail(type,km,time){
+  if(type==='rest')return'Rest day — recover';
+  if(type==='str')return`Gym · ${time} · less crowded midday`;
+  if(type==='easy')return`HR 140–148 bpm · ${time} · Z2 only`;
+  if(type==='long')return km===42?`Race day · 6:00am start`:`HR &lt;150 bpm · ${time} · before sunrise`;
+  if(type==='tempo')return`HR 162–170 bpm · ${time} · comfortably hard`;
+  if(type==='mp')return km===42?'Race day — trust the training':`Goal pace · ${time} · HR ~160`;
+  return'';
+}
+
+function typeBadgeClass(type,status){
+  if(status==='done')return'tb-done';
+  if(status==='missed')return'tb-missed';
+  return{easy:'tb-easy',long:'tb-long',tempo:'tb-tempo',mp:'tb-mp',str:'tb-str',rest:'tb-rest'}[type]||'tb-rest';
+}
+
+function typeBadgeLabel(type,km,status){
+  if(status==='done')return'Done';
+  if(status==='missed')return'Missed';
+  return{easy:'Easy',long:km===42?'Race':'Long',tempo:'Tempo',mp:km===42?'Race':'MP run',str:'Strength',rest:'Rest'}[type]||type;
+}
+
+function renderStats(){
+  const wi=getCurrentWeekIdx();
+  const w=plan.weeks[wi];
+  document.getElementById('s-phase').textContent=getPhaseLabel(w.phaseTag).replace('Cutback','Cutback ↓');
+  document.getElementById('s-week-label').textContent=`Week ${w.weekNum} of 33`;
+  const totalKm=w.days.reduce((s,d)=>s+d.km,0);
+  const doneKm=w.days.filter(d=>d.status==='done').reduce((s,d)=>s+d.km,0);
+  document.getElementById('s-km').textContent=totalKm;
+  document.getElementById('s-km-sub').textContent=`${doneKm} km done`;
+  const done=w.days.filter(d=>d.status==='done').length;
+  const total=w.days.filter(d=>d.type!=='rest').length;
+  document.getElementById('s-done').textContent=`${done}/${total}`;
+  document.getElementById('s-done-sub').textContent='sessions this week';
+  const wksLeft=weeksTo(TODAY,RACE_DATE);
+  document.getElementById('race-chip').textContent=`${wksLeft} wks to go`;
+}
+
+function renderWeek(idx){
+  const w=plan.weeks[idx];
+  document.getElementById('wn-label').textContent=`Week ${w.weekNum} of 33`;
+  const sd=new Date(w.startDate);
+  document.getElementById('wn-dates').textContent=`${fmtDate(sd)} – ${fmtDate(addDays(sd,6))}`;
+  document.getElementById('wh-phase').innerHTML=`<span class="phase-badge ${w.phaseTag}">${getPhaseLabel(w.phaseTag)}</span>`;
+  const totalKm=w.days.reduce((s,d)=>s+d.km,0);
+  document.getElementById('wh-km').textContent=`${totalKm} km`;
+
+  const todayInWeek=w.days.some(d=>isSameDay(new Date(d.date),TODAY));
+  const banner=document.getElementById('today-banner-wrap');
+  if(todayInWeek){
+    const td=w.days.find(d=>isSameDay(new Date(d.date),TODAY));
+    banner.innerHTML=`<div class="today-banner"><div class="today-dot"></div><div class="today-text">Today — ${typeLabel(td.type,td.km)}${td.time?' · '+td.time:''}</div></div>`;
+  } else {banner.innerHTML='';}
+
+  let html='';
+  w.days.forEach((day,di)=>{
+    const d=new Date(day.date);
+    const isToday=isSameDay(d,TODAY);
+    const isPast=d<TODAY&&!isToday;
+    const bc=typeBadgeClass(day.type,day.status);
+    const bl=typeBadgeLabel(day.type,day.km,day.status);
+    const detail=typeDetail(day.type,day.km,day.time);
+    const clickable=day.type!=='rest';
+    let cardClass=`day-card${isToday?' is-today':''}${isPast?' is-past':''}${day.status==='done'?' status-done':day.status==='missed'?' status-missed':''}`;
+    html+=`<div class="${cardClass}" ${clickable?`onclick="toggleDay(${idx},${di})"`:''}>`; 
+    html+=`<div class="day-meta"><div class="day-name">${DAYS_SHORT[d.getDay()]}</div><div class="day-date">${d.getDate()}</div></div>`;
+    html+=`<div class="day-divider"></div>`;
+    html+=`<div class="day-info"><div class="day-type"><span class="day-type-badge ${bc}">${bl}</span></div>`;
+    if(detail) html+=`<div class="day-detail">${detail}</div>`;
+    html+=`</div>`;
+    if(clickable){
+      let icon='○';
+      let iconClass='';
+      if(day.status==='done'){icon='✓';iconClass='done';}
+      else if(day.status==='missed'){icon='✗';iconClass='missed';}
+      html+=`<div class="day-status-icon ${iconClass}${isToday?' today-ring':''}">${icon}</div>`;
+    }
+    html+=`</div>`;
+  });
+  document.getElementById('days-list').innerHTML=html;
+}
+
+function renderOverview(){
+  const phases=[
+    {name:'Base 1',tag:'ph-base1',range:[1,8]},
+    {name:'Base 2',tag:'ph-base2',range:[9,16]},
+    {name:'Build',tag:'ph-build',range:[17,24]},
+    {name:'Marathon',tag:'ph-mara',range:[25,30]},
+    {name:'Taper',tag:'ph-taper',range:[31,33]},
+  ];
+  let html='';
+  phases.forEach(ph=>{
+    const pWeeks=plan.weeks.filter(w=>w.weekNum>=ph.range[0]&&w.weekNum<=ph.range[1]);
+    const first=new Date(pWeeks[0].startDate);
+    const last=addDays(new Date(pWeeks[pWeeks.length-1].startDate),6);
+    const done=pWeeks.filter(w=>w.days.some(d=>d.status==='done')).length;
+    const pct=Math.round((done/pWeeks.length)*100);
+    const totalKm=pWeeks.reduce((s,w)=>s+w.days.reduce((ss,d)=>ss+d.km,0),0);
+    const barColors={'ph-base1':'#a8e06a','ph-base2':'#6ab4e0','ph-build':'#b06ae0','ph-mara':'#e0c06a','ph-taper':'#e08a6a'};
+    html+=`<div class="ov-card">`;
+    html+=`<div class="ov-top"><span class="phase-badge ${ph.tag}">${ph.name}</span><span style="font-family:var(--mono);font-size:11px;color:var(--muted);">${pWeeks.length} weeks</span></div>`;
+    html+=`<div class="ov-dates">${fmtDate(first)} – ${fmtDate(last)}</div>`;
+    html+=`<div class="ov-progress"><div class="ov-bar" style="width:${pct}%;background:${barColors[ph.tag]||'#888'};"></div></div>`;
+    html+=`<div class="ov-stats"><span>${done}/${pWeeks.length} weeks started</span><span>${totalKm} km total</span></div>`;
+    html+=`</div>`;
+  });
+  document.getElementById('overview-list').innerHTML=html;
+}
+
+function toggleDay(weekIdx,dayIdx){
+  const day=plan.weeks[weekIdx].days[dayIdx];
+  if(day.type==='rest')return;
+  const cycle=['pending','done','missed'];
+  const ci=cycle.indexOf(day.status);
+  day.status=cycle[(ci+1)%cycle.length];
+  saveState();
+  renderWeek(weekIdx);
+  renderStats();
+  renderOverview();
+  const msgs={done:'Marked as done',missed:'Marked as missed',pending:'Reset to pending'};
+  showToast(msgs[day.status]||'Updated');
+}
+
+function changeWeek(dir){
+  currentWeekIdx=Math.max(0,Math.min(plan.weeks.length-1,currentWeekIdx+dir));
+  renderWeek(currentWeekIdx);
+}
+
+function switchTab(tab,btn){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('sec-'+tab).classList.add('active');
+  btn.classList.add('active');
+}
+
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2000);
+}
+
+function init(){
+  const saved=loadState();
+  if(saved&&saved.weeks&&saved.weeks.length>0){plan=saved;}
+  else{plan={weeks:buildPlan()};saveState();}
+  currentWeekIdx=getCurrentWeekIdx();
+  renderStats();
+  renderWeek(currentWeekIdx);
+  renderOverview();
+}
+
+init();
+</script>
+</body>
+</html>
